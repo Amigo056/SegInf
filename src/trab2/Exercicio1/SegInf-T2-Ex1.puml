@@ -1,0 +1,18 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+interface PasswordHasher {
+  +hash(password: String): String
+  +verify(password: String, hashedPassword: String): boolean
+}
+
+PasswordHasher <|.. SaltedSha256Hasher
+
+PasswordHasher <|.. Md5Hasher
+
+PasswordHasher <|.. BcryptHasher
+
+PasswordHasher <|.. Argon2Hasher
+
+
+@enduml

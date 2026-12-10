@@ -1,0 +1,7 @@
+p, free, issues, read
+p, regular, sheets, export
+p, premium, sheets, custom_name
+
+g, regular, free
+g, premium, regular
+g, user:116687646004288595694, premium

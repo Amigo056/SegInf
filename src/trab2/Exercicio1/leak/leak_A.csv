@@ -1,0 +1,26 @@
+# Extrato A — tabela 'users' do sistema legado
+username;stored
+ana.martins;{MD5}53be2cd2163d9cfe3b03820d83172d38
+rui.costa;{MD5}53be2cd2163d9cfe3b03820d83172d38
+ines.lopes;{MD5}53be2cd2163d9cfe3b03820d83172d38
+joao.pires;{MD5}83c6d1f0dc24d182dfd10f5989ebb5a1
+sofia.reis;{MD5}83c6d1f0dc24d182dfd10f5989ebb5a1
+admin;{MD5}67215eaa848b51c7335a566f7d7e4d4b
+backup.svc;{MD5}67215eaa848b51c7335a566f7d7e4d4b
+tiago.almeida;{MD5}86880a9e1e1d1c86abae6279956e9ed2
+marta.sousa;{MD5}86880a9e1e1d1c86abae6279956e9ed2
+pedro.nunes;{MD5}86880a9e1e1d1c86abae6279956e9ed2
+carla.ferreira;{MD5}86880a9e1e1d1c86abae6279956e9ed2
+miguel.santos;{MD5}08e10fef6bac9a22aa2bee42e662763d
+beatriz.gomes;{MD5}ebe50e9c968c556155d1e167db4c7b1f
+andre.ribeiro;{MD5}b05e4ee6ed66d1afa8b8fc7bd50daabe
+helena.carvalho;{MD5}f40ee86db6a9d07ac58ddb2483f14264
+nuno.teixeira;{MD5}aad01684f5f7fe8c7e0d6fa82f75c8ee
+rita.mendes;{MD5}b89da685ae3893ef7710e494c7055c01
+bruno.oliveira;{MD5}c6faa3b9ab507b161a97394d1f643420
+catarina.dias;{MD5}ea900f420c1ee7b0004774f3735b9aad
+diogo.rodrigues;{MD5}01a9992590b02729322d2b9c47236781
+filipa.moreira;{MD5}a4f915759fe6e49e42d1e345c5a082d5
+goncalo.vieira;{MD5}519394483d8aae6c413f6c0a3e86e01b
+leonor.pinto;{MD5}c92b9e740368e41ebeea5fc8051c5d77
+vasco.correia;{MD5}4b410a50d7eb626120278c2bfb9f010b
