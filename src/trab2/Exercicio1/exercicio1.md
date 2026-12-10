@@ -51,3 +51,7 @@ Com o orçamento de 250 ms por tentativa, escolheria **bcrypt com custo 12**, o 
 Nas medições, MD5 e SHA-256 demoram cerca de 0,4 μs por verificação. O salt individual oculta os padrões de reutilização, e verificar uma password para uma conta continua a exigir apenas um cálculo SHA-256. O bcrypt permite aumentar o custo computacional por tentativa. O Argon2id permite configurar também a memória usada por cada tentativa. Com `t=3` e `p=1`, aumentar `m` de 64 para 256 MiB fez subir a mediana de 152,74 para 783,55 ms.
 
 Uma GPU tem capacidade para executar muitas verificações em paralelo. Em Argon2id, cada tentativa ocupa memória e concorre pela largura de banda com as restantes. Quanto maior for `m`, menos tentativas simultâneas cabem na memória disponível. Esse custo de memória, a par do custo computacional, explica a preferência por Argon2id no armazenamento de passwords. [Aula 13, Recomendações atuais](https://github.com/isel-deetc-computersecurity/seginf-public/blob/main/Lecture-Notes/Aula13.md#recomendações-atuais) · [OWASP, Argon2id](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#argon2id)
+
+## Utilização de IA generativa
+
+Usámos o Codex para apoiar a implementação e o teste de `Argon2Hasher.verify` a partir do código-base fornecido pelo professor. A ferramenta ajudou também a executar o `LeakAnalyzer` e o `Benchmark` e a apresentar os resultados.
