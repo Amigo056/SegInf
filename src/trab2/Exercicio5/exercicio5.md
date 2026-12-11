@@ -140,7 +140,7 @@ No ensaio com uma conta Google real, exportámos a consulta de issues abertas co
 
 ## Passo 11 – Execução da aplicação
 
-Na pasta `src/trab2/Exercicio5/Exercicio5`, usa Node.js 22 e instala as dependências.
+Na pasta `src/trab2/Exercicio5`, usa Node.js 22 e instala as dependências.
 
 ```sh
 npm ci
