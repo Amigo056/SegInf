@@ -27,6 +27,7 @@ const cookieOptions = {
 // Iniciar autenticação Google
 router.get('/login', (req, res) => {
     const state = crypto.randomBytes(32).toString('hex');
+    const browserBinding = crypto.randomBytes(32).toString('hex');
     const nonce = crypto.randomBytes(32).toString('hex');
 
     const verifier = crypto.randomBytes(32).toString('base64url');
@@ -35,12 +36,13 @@ router.get('/login', (req, res) => {
         .digest('base64url');
 
     pendingLogins.set(state, {
+        browserBinding,
         nonce,
         verifier,
         expires: Date.now() + 300000 // o utiloizador tem 5 minutos para completar a autenticação
     });
 
-    res.cookie('oidc_state', state, {
+    res.cookie(`oidc_state_${state}`, browserBinding, {
         ...cookieOptions,
         maxAge: 300000
     });
@@ -68,16 +70,20 @@ router.get('/auth/callback', async (req, res) => {
 
     try {
         const { code, state } = req.query;
-        const pending = pendingLogins.get(state);
+        const validState = typeof state === 'string' && /^[a-f0-9]{64}$/.test(state);
+        const pending = validState ? pendingLogins.get(state) : undefined;
+        const cookieName = `oidc_state_${validState ? state : ''}`;
 
         if (!pending ||
-            state !== req.cookies.oidc_state ||
+            pending.browserBinding !== req.cookies[cookieName] ||
             pending.expires < Date.now()) {
-            return res.status(400).send('State inválido.');
+            return res.status(400).send(
+                '<p>O pedido de login é inválido ou expirou.</p><a href="/login">Iniciar um novo login</a>'
+            );
         }
 
         pendingLogins.delete(state);
-        res.clearCookie('oidc_state', cookieOptions);
+        res.clearCookie(cookieName, cookieOptions);
 
         if (typeof code !== 'string') {
             return res.status(400).send('Autenticação cancelada ou inválida.');
@@ -98,7 +104,8 @@ router.get('/auth/callback', async (req, res) => {
                     redirect_uri: REDIRECT_URI,
                     grant_type: 'authorization_code',
                     code_verifier: pending.verifier
-                })
+                }),
+                signal: AbortSignal.timeout(10000)
             }
         );
 
@@ -118,7 +125,8 @@ router.get('/auth/callback', async (req, res) => {
         }
 
         const keysResponse = await fetch(
-            'https://www.googleapis.com/oauth2/v3/certs'
+            'https://www.googleapis.com/oauth2/v3/certs',
+            { signal: AbortSignal.timeout(10000) }
         );
 
         if (!keysResponse.ok) {
@@ -151,9 +159,11 @@ router.get('/auth/callback', async (req, res) => {
         });
 
         if (user.nonce !== pending.nonce ||
-            !user.email_verified ||
-            !user.sub ||
-            !user.exp) {
+            user.email_verified !== true ||
+            typeof user.sub !== 'string' || !user.sub ||
+            typeof user.email !== 'string' ||
+            !Number.isFinite(user.exp) ||
+            (user.azp && user.azp !== CLIENT_ID)) {
             throw new Error('Identidade inválida.');
         }
 
@@ -166,7 +176,7 @@ router.get('/auth/callback', async (req, res) => {
             id: user.sub,
             email: user.email,
             name: user.name,
-            logoutToken: crypto.randomBytes(32).toString('hex'),
+            csrfToken: crypto.randomBytes(32).toString('hex'),
             expires: Date.now() + 3600000
     });
 
@@ -216,7 +226,7 @@ router.get('/logout', requireAuth, (req, res) => {
         <h1>Terminar sessão</h1>
         <form method="POST" action="/logout">
             <input type="hidden" name="logoutToken"
-                value="${req.user.logoutToken}">
+                value="${req.user.csrfToken}">
             <button type="submit">Terminar sessão</button>
         </form>
     `);
@@ -226,7 +236,7 @@ router.get('/logout', requireAuth, (req, res) => {
 router.post('/logout', requireAuth, (req, res) => {
 
     // Proteção contra CSRF
-    if (req.body?.logoutToken !== req.user.logoutToken) {
+    if (req.body?.logoutToken !== req.user.csrfToken) {
         return res.status(403).send('Pedido inválido.');
     }
 

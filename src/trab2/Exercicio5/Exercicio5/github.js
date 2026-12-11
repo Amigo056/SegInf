@@ -1,7 +1,5 @@
 
-async function getIssues(owner, repo, label, state = 'open') {
-
-    // Validar os parâmetros recebidos
+function parseIssueFilters({ owner, repo, label, state = 'open' }) {
     if (typeof owner !== 'string' ||
         !/^[a-zA-Z0-9-]+$/.test(owner) ||
         typeof repo !== 'string' ||
@@ -19,16 +17,29 @@ async function getIssues(owner, repo, label, state = 'open') {
         throw new Error('Estado inválido.');
     }
 
+    return { owner, repo, label: label.trim(), state };
+}
+
+async function getIssues(owner, repo, label, state = 'open', accessToken) {
+    const filters = parseIssueFilters({ owner, repo, label, state });
+
     // Construir o URL do pedido
     const params = new URLSearchParams({
-        labels: label.trim(),
-        state: state,
+        labels: filters.label,
+        state: filters.state,
         per_page: '100'
     });
 
     let url = new URL(
         `https://api.github.com/repos/${owner}/${repo}/issues?${params}`
     );
+
+    const headers = {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'Issue2Sheet',
+        'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
     const issues = [];
 
@@ -42,11 +53,7 @@ async function getIssues(owner, repo, label, state = 'open') {
         // Realizar o pedido HTTP
         const response = await fetch(url, {
             method: 'GET',
-            headers: {
-                'Accept': 'application/vnd.github+json',
-                'User-Agent': 'Issue2Sheet',
-                'X-GitHub-Api-Version': '2022-11-28'
-            },
+            headers,
             signal: AbortSignal.timeout(10000)
         });
 
@@ -66,7 +73,7 @@ async function getIssues(owner, repo, label, state = 'open') {
                     number: issue.number,
                     title: issue.title,
                     state: issue.state,
-                    labels: issue.labels.map(label => label.name),
+                    labels: issue.labels.map(label => typeof label === 'string' ? label : label.name),
                     url: issue.html_url
                 });
             }
@@ -82,4 +89,4 @@ async function getIssues(owner, repo, label, state = 'open') {
     return issues;
 }
 
-module.exports = { getIssues };
+module.exports = { getIssues, parseIssueFilters };

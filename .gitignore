@@ -1,0 +1,7 @@
+# Gradle
+.gradle/
+/src/trab2/Exercicio1/build/
+
+# Capturas OAuth e exportação local de teste
+*.har
+/src/trab2/Exercicio5/Exercicio5/teste seg inf.xlsx
